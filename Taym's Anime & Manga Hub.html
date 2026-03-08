@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Taym's Anime & Manga Hub</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+background:#0b0b0b;
+color:white;
+font-family:'Lexend',sans-serif;
+text-align:center;
+padding:40px;
+}
+
+#musicControls{
+position:absolute;
+top:15px;
+left:15px;
+}
+
+#musicControls button{
+padding:6px 10px;
+font-size:12px;
+margin:2px;
+background:#444;
+color:white;
+border:none;
+border-radius:4px;
+cursor:pointer;
+}
+
+#musicControls button:hover{
+background:#666;
+}
+
+h1{
+font-size:48px;
+}
+
+input{
+padding:10px;
+margin:10px;
+border-radius:6px;
+border:none;
+}
+
+button{
+padding:10px 20px;
+margin:10px;
+background:#8b0000;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+font-family:'Lexend',sans-serif;
+}
+
+button:hover{
+background:#b30000;
+}
+
+#result{
+margin-top:30px;
+max-width:800px;
+margin-left:auto;
+margin-right:auto;
+}
+
+img{
+margin-top:15px;
+border-radius:10px;
+box-shadow:0 0 15px rgba(255,255,255,0.2);
+}
+
+iframe{
+margin-top:20px;
+border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="musicControls">
+<button onclick="playMusic()">▶</button>
+<button onclick="stopMusic()">■</button>
+</div>
+
+<h1>Taym's Anime & Manga Hub</h1>
+
+<input type="text" id="animeInput" placeholder="Search Anime">
+<button onclick="searchAnime()">Search Anime</button>
+
+<br>
+
+<input type="text" id="mangaInput" placeholder="Search Manga">
+<button onclick="searchManga()">Search Manga</button>
+
+<div id="result"></div>
+
+<audio id="music" src="cozy-background.mp3" loop></audio>
+
+<script>
+
+function playMusic(){
+document.getElementById("music").play();
+}
+
+function stopMusic(){
+let music=document.getElementById("music");
+music.pause();
+music.currentTime=0;
+}
+
+async function searchAnime(){
+
+let name=document.getElementById("animeInput").value.trim();
+
+if(!name){
+document.getElementById("result").innerHTML="Type an anime name first";
+return;
+}
+
+let url=`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(name)}&limit=1`;
+
+let response=await fetch(url);
+let data=await response.json();
+
+if(data.data && data.data.length>0){
+
+let anime=data.data[0];
+
+document.getElementById("result").innerHTML=`
+
+<h2>${anime.title}</h2>
+
+<img src="${anime.images.jpg.large_image_url}" width="250">
+
+<p><b>Episodes:</b> ${anime.episodes || "Unknown"}</p>
+
+<p><b>Score:</b> ${anime.score}</p>
+
+<p><b>Status:</b> ${anime.status}</p>
+
+<p>${anime.synopsis}</p>
+
+${anime.trailer.youtube_id ? `
+<h3>Trailer</h3>
+<iframe width="560" height="315"
+src="https://www.youtube.com/embed/${anime.trailer.youtube_id}"
+frameborder="0"
+allowfullscreen></iframe>
+` : ""}
+
+`;
+
+}
+
+else{
+document.getElementById("result").innerHTML="Anime not found";
+}
+
+}
+
+async function searchManga(){
+
+let name=document.getElementById("mangaInput").value.trim();
+
+if(!name){
+document.getElementById("result").innerHTML="Type a manga name first";
+return;
+}
+
+let url=`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(name)}&limit=1`;
+
+let response=await fetch(url);
+let data=await response.json();
+
+if(data.data && data.data.length>0){
+
+let manga=data.data[0];
+
+document.getElementById("result").innerHTML=`
+
+<h2>${manga.title}</h2>
+
+<img src="${manga.images.jpg.large_image_url}" width="250">
+
+<p><b>Chapters:</b> ${manga.chapters || "Unknown"}</p>
+
+<p><b>Volumes:</b> ${manga.volumes || "Unknown"}</p>
+
+<p><b>Score:</b> ${manga.score}</p>
+
+<p><b>Status:</b> ${manga.status}</p>
+
+<p>${manga.synopsis}</p>
+
+`;
+
+}
+
+else{
+document.getElementById("result").innerHTML="Manga not found";
+}
+
+}
+
+</script>
+
+</body>
+</html>
